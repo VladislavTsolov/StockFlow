@@ -4,15 +4,18 @@ using StockFlow.Data;
 using StockFlow.Models;
 using StockFlow.Models.ViewModels;
 using System.Linq;
-
+using StockFlow.Services;
 namespace StockFlow.Controllers
 {
     public class DeliveriesController : Controller
     {
         private readonly ApplicationDbContext _context;
-        public DeliveriesController(ApplicationDbContext context)
+        private readonly IDeliveryService _deliveryService;
+
+        public DeliveriesController(ApplicationDbContext context, IDeliveryService deliveryService)
         {
             _context = context;
+            _deliveryService = deliveryService;
         }
         public async Task<IActionResult> Index()
         {
@@ -60,6 +63,7 @@ namespace StockFlow.Controllers
             return View("Create", viewModel);
         }
         [HttpPost]
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(CreateDeliveryViewModel viewModel)
         {
@@ -77,64 +81,7 @@ namespace StockFlow.Controllers
                 return View(viewModel);
             }
 
-            var supplierName = viewModel.SupplierName.Trim();
-
-            var supplier = await _context.Suppliers.FirstOrDefaultAsync(s => s.CompanyName == supplierName);
-
-            if (supplier == null)
-            {
-                supplier = new Supplier
-                {
-                    CompanyName = supplierName
-                };
-
-                _context.Suppliers.Add(supplier);
-            }
-
-            var delivery = new Delivery
-            {
-                DeliveryDate = viewModel.DeliveryDate,
-                Supplier = supplier,
-                Notes = viewModel.Notes
-            };
-
-            _context.Deliveries.Add(delivery);
-
-            foreach (var item in viewModel.Products)
-            {
-                if (item.Quantity > 0)
-                {
-                    var product = await _context.Products.FindAsync(item.ProductId);
-
-                    if (product == null)
-                    {
-                        continue;
-                    }
-
-                    var deliveryItem = new DeliveryItem
-                    {
-                        Delivery = delivery,
-                        ProductId = item.ProductId,
-                        QuantityDelivered = item.Quantity
-                    };
-
-                    _context.DeliveryItems.Add(deliveryItem);
-
-                    product.QuantityInStock += item.Quantity;
-                    var stockTransaction = new StockTransaction
-                    {
-                        ProductId = product.Id,
-                        TransactionType = "Incoming",
-                        Quantity = item.Quantity,
-                        TransactionDate = DateTime.UtcNow,
-                        Description = "Stock received through delivery"
-                    };
-
-                    _context.StockTransactions.Add(stockTransaction);
-                }
-            }
-
-            await _context.SaveChangesAsync();
+            await _deliveryService.CreateAsync(viewModel);
 
             return RedirectToAction(nameof(Index));
         }
