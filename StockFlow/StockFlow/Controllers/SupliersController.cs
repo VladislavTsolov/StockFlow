@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using StockFlow.Models;
 using StockFlow.Services;
-
+using Microsoft.AspNetCore.Authorization;
 namespace StockFlow.Controllers
 {
+        [Authorize]
     public class SuppliersController : Controller
     {
         private readonly ISupplierService _supplierService;

@@ -1,9 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using StockFlow.Models;
 using StockFlow.Services;
 
 namespace StockFlow.Controllers
 {
+    [Authorize]
     public class ProductsController : Controller
     {
         private readonly IProductService _productService;
@@ -26,7 +29,8 @@ namespace StockFlow.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Product product)
+        public async Task<IActionResult> Create(
+            [Bind("Name,Category,Price,QuantityInStock")] Product product)
         {
             if (ModelState.IsValid)
             {
@@ -53,7 +57,9 @@ namespace StockFlow.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Product product)
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("Id,Name,Category,Price,QuantityInStock")] Product product)
         {
             if (id != product.Id)
                 return NotFound();

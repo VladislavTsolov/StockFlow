@@ -3,9 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using StockFlow.Data;
 using StockFlow.Models.ViewModels;
 using StockFlow.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace StockFlow.Controllers
 {
+    [Authorize]
     public class DeliveriesController : Controller
     {
         private readonly ApplicationDbContext _context;

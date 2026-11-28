@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using StockFlow.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace StockFlow.Controllers
 {
+    [Authorize]
     public class StockTransactionsController : Controller
     {
         private readonly IStockTransactionService _stockTransactionService;

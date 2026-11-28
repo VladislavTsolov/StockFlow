@@ -1,5 +1,7 @@
 ﻿
+using Microsoft.EntityFrameworkCore;
 using StockFlow.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace StockFlow.Data
 {
@@ -7,7 +9,7 @@ namespace StockFlow.Data
     {
         public static async Task SeedAsync(ApplicationDbContext context)
         {
-            if (!context.Suppliers.Any())
+            if (!await context.Suppliers.AnyAsync())
             {
                 var suppliers = new List<Supplier>
                 {
@@ -40,7 +42,7 @@ namespace StockFlow.Data
                 await context.Suppliers.AddRangeAsync(suppliers);
             }
 
-            if (!context.Products.Any())
+            if (!await context.Products.AnyAsync())
             {
                 var products = new List<Product>
                 {
