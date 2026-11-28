@@ -14,8 +14,40 @@ namespace StockFlow.Services
             _context = context;
         }
 
+
         public async Task CreateAsync(CreateDeliveryViewModel viewModel)
         {
+            if (viewModel == null)
+                throw new ArgumentNullException(nameof(viewModel));
+
+            if (string.IsNullOrWhiteSpace(viewModel.SupplierName))
+                throw new ArgumentException("Supplier name is required.");
+
+            if (viewModel.Products == null || !viewModel.Products.Any())
+                throw new ArgumentException("A delivery must contain at least one product.");
+
+            if (viewModel.Products.Any(p => p.Quantity <= 0))
+                throw new ArgumentException("Product quantities must be greater than zero.");
+
+            var productIds = viewModel.Products.Select(p => p.ProductId).Distinct().ToList();
+
+            var products = await _context.Products
+                .Where(p => productIds.Contains(p.Id))
+                .ToDictionaryAsync(p => p.Id);
+
+            if (products.Count != productIds.Count)
+                throw new ArgumentException("One or more selected products do not exist.");
+
+            foreach (var group in viewModel.Products.GroupBy(p => p.ProductId))
+            {
+                var product = products[group.Key];
+                var totalQuantity = group.Sum(p => (long)p.Quantity);
+
+                if (totalQuantity > int.MaxValue - (long)product.QuantityInStock)
+                    throw new ArgumentException(
+                        $"The delivery quantity for '{product.Name}' exceeds the maximum supported stock amount.");
+            }
+
             var supplierName = viewModel.SupplierName.Trim();
 
             var supplier = await _context.Suppliers
@@ -42,13 +74,7 @@ namespace StockFlow.Services
 
             foreach (var item in viewModel.Products)
             {
-                if (item.Quantity <= 0)
-                    continue;
-
-                var product = await _context.Products.FindAsync(item.ProductId);
-
-                if (product == null)
-                    continue;
+                var product = products[item.ProductId];
 
                 var deliveryItem = new DeliveryItem
                 {
@@ -75,5 +101,6 @@ namespace StockFlow.Services
 
             await _context.SaveChangesAsync();
         }
+
     }
 }

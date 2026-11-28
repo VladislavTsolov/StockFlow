@@ -1,40 +1,37 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using StockFlow.Data;
 using StockFlow.Models;
+using StockFlow.Services;
+
 namespace StockFlow.Controllers
-
-
 {
     public class SuppliersController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly ISupplierService _supplierService;
 
-        public SuppliersController(ApplicationDbContext context)
+        public SuppliersController(ISupplierService supplierService)
         {
-            _context = context;
+            _supplierService = supplierService;
         }
+
         public async Task<IActionResult> Index()
         {
-            var suppliers = await _context.Suppliers
-                .Include(s => s.Deliveries)
-                .OrderBy(s => s.CompanyName)
-                .ToListAsync();
-
+            var suppliers = await _supplierService.GetAllAsync();
             return View(suppliers);
         }
+
         public IActionResult Create()
         {
             return View();
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Supplier supplier)
+        public async Task<IActionResult> Create(
+            [Bind("CompanyName,ContactPerson,Email,PhoneNumber,Address")] Supplier supplier)
         {
             if (ModelState.IsValid)
             {
-                _context.Suppliers.Add(supplier);
-                await _context.SaveChangesAsync();
+                await _supplierService.CreateAsync(supplier);
 
                 TempData["SuccessMessage"] = "Supplier created successfully.";
                 return RedirectToAction(nameof(Index));
@@ -42,29 +39,35 @@ namespace StockFlow.Controllers
 
             return View(supplier);
         }
+
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
                 return NotFound();
 
-            var supplier = await _context.Suppliers.FindAsync(id);
+            var supplier = await _supplierService.GetByIdAsync(id.Value);
 
             if (supplier == null)
                 return NotFound();
 
             return View(supplier);
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Supplier supplier)
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("Id,CompanyName,ContactPerson,Email,PhoneNumber,Address")] Supplier supplier)
         {
             if (id != supplier.Id)
                 return NotFound();
 
             if (ModelState.IsValid)
             {
-                _context.Update(supplier);
-                await _context.SaveChangesAsync();
+                var updated = await _supplierService.UpdateAsync(id, supplier);
+
+                if (!updated)
+                    return NotFound();
 
                 TempData["SuccessMessage"] = "Supplier updated successfully.";
                 return RedirectToAction(nameof(Index));
@@ -72,41 +75,33 @@ namespace StockFlow.Controllers
 
             return View(supplier);
         }
+
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
                 return NotFound();
 
-            var supplier = await _context.Suppliers
-                .Include(s => s.Deliveries)
-                .FirstOrDefaultAsync(s => s.Id == id);
+            var supplier = await _supplierService.GetByIdAsync(id.Value);
 
             if (supplier == null)
                 return NotFound();
 
             return View(supplier);
         }
+
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var supplier = await _context.Suppliers
-                .Include(s => s.Deliveries)
-                .FirstOrDefaultAsync(s => s.Id == id);
+            var deleted = await _supplierService.DeleteAsync(id);
 
-            if (supplier == null)
-                return NotFound();
-
-            if (supplier.Deliveries.Any())
+            if (!deleted)
             {
                 TempData["ErrorMessage"] =
-                    "This supplier cannot be deleted because it has associated deliveries.";
+                    "This supplier cannot be deleted because it does not exist or has associated deliveries.";
 
                 return RedirectToAction(nameof(Index));
             }
-
-            _context.Suppliers.Remove(supplier);
-            await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "Supplier deleted successfully.";
             return RedirectToAction(nameof(Index));

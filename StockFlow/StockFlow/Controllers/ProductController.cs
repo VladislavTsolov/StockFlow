@@ -31,6 +31,7 @@ namespace StockFlow.Controllers
             if (ModelState.IsValid)
             {
                 await _productService.CreateAsync(product);
+                TempData["SuccessMessage"] = "Product created successfully.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -60,6 +61,7 @@ namespace StockFlow.Controllers
             if (ModelState.IsValid)
             {
                 await _productService.UpdateAsync(product);
+                TempData["SuccessMessage"] = "Product updated successfully.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -83,7 +85,13 @@ namespace StockFlow.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            await _productService.DeleteAsync(id);
+            var deleted = await _productService.DeleteAsync(id);
+
+            if (deleted)
+                TempData["SuccessMessage"] = "Product deleted successfully.";
+            else
+                TempData["ErrorMessage"] = "This product cannot be deleted because it is linked to existing deliveries or stock transactions.";
+
             return RedirectToAction(nameof(Index));
         }
     }
