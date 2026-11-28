@@ -7,7 +7,7 @@ namespace StockFlow.Models
         public int Id { get; set; }
 
         [Required]
-        [StringLength(100)]
+        [StringLength(100, MinimumLength = 2)]
         public string CompanyName { get; set; } = string.Empty;
 
         [StringLength(100)]

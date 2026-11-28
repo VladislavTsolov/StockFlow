@@ -11,7 +11,8 @@ namespace StockFlow.Models
         public Product Product { get; set; } = null!;
 
         [Required]
-        [StringLength(20)]
+           [RegularExpression("^(Incoming|Outgoing)$",
+            ErrorMessage = "Transaction type must be Incoming or Outgoing.")]
         public string TransactionType { get; set; } = string.Empty;
 
         [Range(1, int.MaxValue)]
