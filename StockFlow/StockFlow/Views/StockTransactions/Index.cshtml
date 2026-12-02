@@ -33,12 +33,32 @@
         </div>
     </form>
 
+
     @if (!Model.Any())
     {
-        <div class="alert alert-info">
-            No stock transactions match your search.
+        <div class="alert alert-info d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>
+                @if (!string.IsNullOrWhiteSpace(searchString) ||
+                            !string.IsNullOrWhiteSpace(transactionType))
+                {
+                    @:No transactions match your current search or filters.
+                }
+                else
+                {
+                    @:No stock transactions have been recorded yet.
+                }
+            </span>
+
+            @if (!string.IsNullOrWhiteSpace(searchString) ||
+                    !string.IsNullOrWhiteSpace(transactionType))
+            {
+                <a asp-action="Index" class="btn btn-sm btn-outline-primary">
+                    Clear Filters
+                </a>
+            }
         </div>
     }
+
     else
     {
         <div class="table-responsive">
