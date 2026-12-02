@@ -15,9 +15,8 @@ namespace StockFlow.Services
 
         public async Task<List<Product>> GetAllAsync()
         {
-            return await _context.Products.ToListAsync();
+            return await _context.Products.OrderBy(p => p.Name).ToListAsync();
         }
-
         public async Task<Product?> GetByIdAsync(int id)
         {
             return await _context.Products.FindAsync(id);
