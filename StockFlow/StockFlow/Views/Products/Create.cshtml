@@ -20,25 +20,25 @@
 
         <div class="mb-3">
             <label asp-for="Name" class="form-label">Product Name</label>
-            <input asp-for="Name" class="form-control" placeholder="e.g. Wireless Keyboard" />
+            <input asp-for="Name" class="form-control is-invalid" placeholder="e.g. Wireless Keyboard" />
             <span asp-validation-for="Name" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
             <label asp-for="Category" class="form-label">Category</label>
-            <input asp-for="Category" class="form-control" placeholder="e.g. Electronics" />
+            <input asp-for="Category" class="form-control is-invalid" placeholder="e.g. Electronics" />
             <span asp-validation-for="Category" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
             <label asp-for="Price" class="form-label">Unit Price</label>
-            <input asp-for="Price" class="form-control" type="number" step="0.01" min="0.01" />
+            <input asp-for="Price" class="form-control is-invalid" type="number" step="0.01" min="0.01" />
             <span asp-validation-for="Price" class="text-danger"></span>
         </div>
 
         <div class="mb-4">
             <label asp-for="QuantityInStock" class="form-label">Initial Stock Quantity</label>
-            <input asp-for="QuantityInStock" class="form-control" type="number" min="0" />
+            <input asp-for="QuantityInStock" class="form-control is-invalid" type="number" min="0" />
             <span asp-validation-for="QuantityInStock" class="text-danger"></span>
         </div>
 

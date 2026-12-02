@@ -15,32 +15,28 @@
 
                 <div class="mb-3">
                     <label asp-for="CompanyName" class="form-label"></label>
-                    <input asp-for="CompanyName" class="form-control" />
-                    <span asp-validation-for="CompanyName" class="text-danger"></span>
+                    <input asp-for="CompanyName" class="form-control" placeholder="e.g. Tech Supplies Ltd." />                    <span asp-validation-for="CompanyName" class="text-danger"></span>
                 </div>
 
                 <div class="mb-3">
                     <label asp-for="ContactPerson" class="form-label"></label>
-                    <input asp-for="ContactPerson" class="form-control" />
-                    <span asp-validation-for="ContactPerson" class="text-danger"></span>
+                    <input asp-for="ContactPerson" class="form-control" placeholder="e.g. John Smith" />                    <span asp-validation-for="ContactPerson" class="text-danger"></span>
                 </div>
 
                 <div class="mb-3">
                     <label asp-for="Email" class="form-label"></label>
-                    <input asp-for="Email" class="form-control" />
-                    <span asp-validation-for="Email" class="text-danger"></span>
+                    <input asp-for="Email" class="form-control" placeholder="e.g. contact@company.com" />                    <span asp-validation-for="Email" class="text-danger"></span>
                 </div>
 
                 <div class="mb-3">
                     <label asp-for="PhoneNumber" class="form-label"></label>
-                    <input asp-for="PhoneNumber" class="form-control" />
-                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                    <input asp-for="PhoneNumber" class="form-control" placeholder="e.g. +359 88 123 4567" />                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
                 </div>
 
                 <div class="mb-3">
                     <label asp-for="Address" class="form-label"></label>
-                    <textarea asp-for="Address" class="form-control" rows="3"></textarea>
-                    <span asp-validation-for="Address" class="text-danger"></span>
+                    <textarea asp-for="Address" class="form-control" rows="3"
+                    placeholder="Enter the supplier's business address"></textarea><span asp-validation-for="Address" class="text-danger"></span>
                 </div>
 
                 <button type="submit" class="btn btn-primary">Create Supplier</button>
